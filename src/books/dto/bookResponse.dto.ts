@@ -1,0 +1,27 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+export class BookResponseDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  author: string;
+
+  @ApiProperty()
+  isbn: string;
+
+  @ApiProperty()
+  availableQuantity: number;
+
+  @ApiProperty()
+  shelfLocation: string;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}

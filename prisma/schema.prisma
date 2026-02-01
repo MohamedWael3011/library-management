@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  LIBRARIAN
+  BORROWER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(BORROWER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+}
+
+model Book {
+  id                String         @id @default(cuid())
+  title             String
+  author            String
+  isbn              String         @unique
+  availableQuantity Int            @map("available_quantity")
+  shelfLocation     String         @map("shelf_location")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  borrowRecords     BorrowRecord[]
+
+  @@index([title])
+  @@index([author])
+}
+
+model Borrower {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  borrowRecords BorrowRecord[]
+
+  @@index([name])
+}
+
+model BorrowRecord {
+  id         String    @id @default(cuid())
+  bookId     String    @map("book_id")
+  borrowerId String    @map("borrower_id")
+  borrowedAt DateTime  @default(now()) @map("borrowed_at")
+  dueDate    DateTime  @map("due_date")
+  returnedAt DateTime? @map("returned_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  book       Book      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  borrower   Borrower  @relation(fields: [borrowerId], references: [id], onDelete: Restrict)
+
+  @@index([bookId])
+  @@index([borrowerId])
+  @@index([returnedAt, dueDate])
+}
